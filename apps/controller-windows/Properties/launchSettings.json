@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "ControllerWindows (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "ControllerWindows (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
