@@ -24,7 +24,7 @@
             </TitleBar.IconSource>
         </TitleBar>
 
-        <Grid Grid.Row="1" Background="#eef2f3">
+        <Grid Grid.Row="1" Background="#2C3E50">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*"/> <!-- Court/Drill View -->
                 <RowDefinition Height="Auto"/> <!-- Settings/Results -->
@@ -38,24 +38,46 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left Net/Corner -->
-                <Border x:Name="LeftTarget" Grid.Column="0" Background="#4C566A" CornerRadius="10" Margin="10,40"
-                        BorderThickness="4" BorderBrush="#2E3440">
-                    <TextBlock Text="LEFT" HorizontalAlignment="Center" VerticalAlignment="Center" 
-                               Foreground="#D8DEE9" FontSize="24" FontWeight="Bold"/>
-                </Border>
+                <!-- Court Visuals (No Words) -->
+                <Grid Grid.ColumnSpan="3" VerticalAlignment="Center" HorizontalAlignment="Center" Width="700" Height="200" >
+                    
+                    <!-- Center Base Ring -->
+                    <Ellipse HorizontalAlignment="Center" VerticalAlignment="Center" Width="80" Height="80" 
+                             Stroke="Gray" StrokeThickness="2"/>
 
-                <!-- Center Base -->
-                <Border x:Name="CenterBase" Grid.Column="1" VerticalAlignment="Bottom" Height="80" 
-                        Background="#4C566A" CornerRadius="40" Margin="10,0,10,40">
-                </Border>
+                    <!-- Active Moving Shape Container -->
+                    <Grid x:Name="ActiveShapeContainer" HorizontalAlignment="Center" VerticalAlignment="Center" 
+                          Width="80" Height="80" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform>
+                            <CompositeTransform x:Name="ActiveTransform" TranslateX="0" TranslateY="0" ScaleX="1" ScaleY="1" />
+                        </Grid.RenderTransform>
+                        <Ellipse x:Name="ActiveCircle" Fill="White" />
+                        <!-- Triangle pointing left -->
+                        <Path x:Name="LeftTriangle" Data="M 80,0 L 0,40 L 80,80 Z" Fill="White" Stretch="Fill" Opacity="0"/>
+                        <!-- Triangle pointing right -->
+                        <Path x:Name="RightTriangle" Data="M 0,0 L 80,40 L 0,80 Z" Fill="White" Stretch="Fill" Opacity="0"/>
+                    </Grid>
+                </Grid>
 
-                <!-- Right Net/Corner -->
-                <Border x:Name="RightTarget" Grid.Column="2" Background="#4C566A" CornerRadius="10" Margin="10,40"
-                        BorderThickness="4" BorderBrush="#2E3440">
-                    <TextBlock Text="RIGHT" HorizontalAlignment="Center" VerticalAlignment="Center" 
-                               Foreground="#D8DEE9" FontSize="24" FontWeight="Bold"/>
-                </Border>
+                <!-- Results Panel (Overlaid on Court) -->
+                <Grid x:Name="ResultsPanel" Grid.ColumnSpan="3" Background="#DD2C3E50" Visibility="Collapsed" Padding="20">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <TextBlock Text="Session Results" Foreground="White" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                    
+                    <Grid Grid.Row="1" Margin="40,0">
+                        <!-- Border for the graph -->
+                        <Border BorderBrush="#4C566A" BorderThickness="2" Background="#3B4252">
+                            <Canvas x:Name="GraphCanvas"  SizeChanged="GraphCanvas_SizeChanged" />
+                        </Border>
+                    </Grid>
+                    
+                    <TextBlock x:Name="TxtResultsSummary" Grid.Row="2" Foreground="#D8DEE9" FontSize="18" HorizontalAlignment="Center" Margin="0,20,0,0"/>
+                </Grid>
 
             </Grid>
 
@@ -67,25 +89,28 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal" Grid.Column="0" Spacing="20">
+                <StackPanel Orientation="Horizontal" Grid.Column="0" Spacing="20" VerticalAlignment="Center">
                     <StackPanel>
                         <TextBlock Text="Total Reps" Foreground="#D8DEE9"/>
-                        <TextBox x:Name="TxtReps" Text="10" Width="80"/>
+                        <TextBox x:Name="TxtReps" Text="10" Width="80" ToolTipService.ToolTip="Total Reps"/>
                     </StackPanel>
                     <StackPanel>
-                        <TextBlock Text="Target Time (ms)" Foreground="#D8DEE9"/>
-                        <TextBox x:Name="TxtTargetMs" Text="500" Width="80"/>
+                        <TextBlock Text="Target (ms)" Foreground="#D8DEE9"/>
+                        <TextBox x:Name="TxtTargetMs" Text="500" Width="80" ToolTipService.ToolTip="Target Time (ms)"/>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Recovery (ms)" Foreground="#D8DEE9"/>
+                        <TextBox x:Name="TxtRecoveryMs" Text="1000" Width="100" ToolTipService.ToolTip="Recovery Time (ms)"/>
                     </StackPanel>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" Grid.Column="1" HorizontalAlignment="Center" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtStatus" Text="IDLE" Foreground="#A3BE8C" FontSize="20" FontWeight="Bold"/>
-                    <TextBlock x:Name="TxtTimer" Text="" Foreground="#EBCB8B" FontSize="20"/>
-                </StackPanel>
+                <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Button x:Name="BtnTestSync" Content="Test Sync Flash" Background="#5E81AC" Foreground="White" Click="BtnTestSync_Click" Height="40" Margin="0,15,0,0"/>
+                </Grid>
 
-                <Button x:Name="BtnStart" Content="START DRILL" Grid.Column="2" 
-                        Background="#88C0D0" Foreground="#2E3440" FontWeight="Bold"
-                        Click="BtnStart_Click" Height="40" Width="150" VerticalAlignment="Bottom"/>
+                <Button x:Name="BtnStart" Content="▶" Grid.Column="2" FontFamily="Segoe UI Symbol"
+                        Background="#88C0D0" Foreground="#2E3440" FontWeight="Bold" FontSize="20"
+                        Click="BtnStart_Click" Height="40" Width="80" VerticalAlignment="Center"/>
             </Grid>
         </Grid>
     </Grid>

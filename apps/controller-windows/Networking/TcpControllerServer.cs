@@ -31,6 +31,25 @@ namespace ControllerWindows.Networking
 
         public int Port => _port;
 
+        public void BroadcastMessage(string jsonStr)
+        {
+            foreach (var kvp in _clients)
+            {
+                if (kvp.Value.Connected)
+                {
+                    try
+                    {
+                        var writer = new StreamWriter(kvp.Value.GetStream()) { AutoFlush = true };
+                        writer.WriteLine(jsonStr);
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[TCP Server] Failed broadcast to {kvp.Key}: {ex.Message}");
+                    }
+                }
+            }
+        }
+
         public void Start()
         {
             _listener.Start();

@@ -70,16 +70,15 @@ namespace ControllerWindows.ViewModels
                     // RECOVERY / IDLE
                     ChangeState(DrillState.Recovery);
                     DisplayChanged?.Invoke(DisplayTarget.None);
-                    int waitTime = _rnd.Next(MinWaitMs, MaxWaitMs);
+                    int waitTime = _rnd.Next(MinWaitMs, MaxWaitMs + 1);
                     await Task.Delay(waitTime, token);
                     
                     // ANTICIPATION
                     ChangeState(DrillState.Anticipation);
-                    // Flash center or something similar
+                    
+                    // Growing animation over 1 second until the "hit"
                     DisplayChanged?.Invoke(DisplayTarget.Center);
-                    await Task.Delay(200, token); // Brief flash
-                    DisplayChanged?.Invoke(DisplayTarget.None);
-                    await Task.Delay(50, token); // tiny gap
+                    await Task.Delay(1000, token); 
                     
                     // GO
                     ChangeState(DrillState.Go);
